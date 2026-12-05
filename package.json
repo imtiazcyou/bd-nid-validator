@@ -1,0 +1,35 @@
+{
+  "name": "bd-nid-validator",
+  "version": "1.0.0",
+  "description": "Offline format and plausibility check for Bangladesh NID numbers (10, 13 and 17 digits), in Bengali and English. Format check only: it never contacts any ID server and cannot confirm that an NID is genuine.",
+  "keywords": ["bangladesh", "nid", "validation", "fraud-detection", "bangla", "open-data", "developer-tools", "national-id"],
+  "homepage": "https://imtiazcyou.github.io/bd-nid-validator/",
+  "bugs": "https://github.com/imtiazcyou/bd-nid-validator/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/imtiazcyou/bd-nid-validator.git" },
+  "license": "MIT",
+  "author": "Md Imtiaz (https://github.com/imtiazcyou)",
+  "type": "commonjs",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./data/geo.json": "./data/geo.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "data/geo.json", "LICENSE", "NOTICE.md", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build:geo": "node scripts/build-geo.mjs",
+    "build:dist": "node scripts/build-dist.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "build": "npm run build:dist && npm run build:site",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run build && npm test"
+  }
+}

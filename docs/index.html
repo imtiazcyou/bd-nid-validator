@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BD NID Validator · Offline format check for Bangladesh NID numbers</title>
+<meta name="description" content="Open-source, offline format and plausibility check for Bangladesh NID numbers (10, 13 and 17 digits). It never contacts any ID server and cannot confirm that an NID is genuine.">
+<meta property="og:title" content="BD NID Validator">
+<meta property="og:description" content="Offline format and plausibility check for Bangladesh NID numbers, in Bengali and English. Format check only.">
+<meta property="og:image" content="https://imtiazcyou.github.io/bd-nid-validator/assets/banner.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><i></i>BD NID Validator</a>
+  <nav>
+    <a href="#demo" data-i18n="nav_demo">Live demo</a>
+    <a href="#how" data-i18n="nav_how">How it works</a>
+    <a href="#library" data-i18n="nav_lib">Library</a>
+    <a href="https://github.com/imtiazcyou/bd-nid-validator">GitHub</a>
+  </nav>
+</div></header>
+
+<div class="notice" role="note" id="disclaimer-banner"><div class="wrap">
+  <strong data-i18n="notice_title">Format check only.</strong>
+  <span data-i18n="notice_body">This tool looks at the structure of a number, entirely inside your browser. It does not contact the Election Commission or any ID service, and it cannot tell you whether an NID is genuine, registered or active. Only institutions authorized by the Bangladesh Election Commission can confirm that.</span>
+</div></div>
+
+<main>
+<div class="wrap hero">
+  <img src="assets/banner.png" alt="BD NID Validator: offline format checks for 10, 13 and 17 digit numbers" width="1280" height="320">
+  <h1 data-i18n="h1">Check whether a Bangladesh NID number is well-formed</h1>
+  <p class="lead" data-i18n="lead">For developers and form builders: catch typos and impossible numbers early. The result is one of three verdicts about the number's structure: valid format, suspicious, or invalid.</p>
+</div>
+
+<section id="demo"><div class="wrap">
+  <div class="sec-head">
+    <div><h2 data-i18n="demo_h">Live demo</h2><p class="sub" data-i18n="demo_sub">Results update as you type. Nothing is sent anywhere or stored.</p></div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" id="lang-en" aria-pressed="true">English</button>
+      <button type="button" id="lang-bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+  <div class="demo">
+    <form class="card" id="form" autocomplete="off" onsubmit="return false">
+      <div class="field">
+        <label for="nid" data-i18n="l_nid">NID number (10, 13 or 17 digits)</label>
+        <input id="nid" type="text" inputmode="numeric" spellcheck="false" autocapitalize="off" placeholder="e.g. 1990 26 1 14 05 000000" data-i18n-ph="ph_nid">
+        <div class="hint" data-i18n="h_nid">Bengali digits (০-৯), spaces and hyphens are fine.</div>
+      </div>
+      <div class="field">
+        <label for="dob" data-i18n="l_dob">Date of birth (optional)</label>
+        <input id="dob" type="date" min="1900-01-01">
+        <div class="hint" data-i18n="h_dob">Only 17-digit numbers contain a birth year to compare with.</div>
+      </div>
+      <div class="examples">
+        <div class="ex-title" data-i18n="ex_title">Synthetic examples</div>
+        <div class="ex-row" id="examples"></div>
+        <div class="hint" data-i18n="ex_note">These numbers are built from the documented layout with a placeholder serial. They do not belong to anyone.</div>
+      </div>
+      <button type="button" class="btn ghost" id="clear" data-i18n="clear">Clear</button>
+    </form>
+
+    <div class="card result" id="result" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2 data-i18n="how_h">How the checks work</h2>
+  <p class="sub" data-i18n="how_sub">Each rule is marked by how confident we are in it. Rules we could not confirm are informational and never make a number “suspicious” by default.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th data-i18n="t_check">Check</th><th data-i18n="t_applies">Applies to</th><th data-i18n="t_effect">Effect</th><th data-i18n="t_src">Basis</th></tr></thead>
+    <tbody id="rules"></tbody>
+  </table></div>
+  <h3 data-i18n="layout_h">Number layout (17 digits)</h3>
+  <pre><code>YYYY  DD  R  UU  WW  SSSSSS
+ │     │   │  │   │   └─ serial number
+ │     │   │  │   └───── union / ward code
+ │     │   │  └───────── upazila (or thana) code
+ │     │   └──────────── R = RMO area type: 1 rural, 2 pourashava, 3 outside pourashava,
+ │     │                     4 other, 5 cantonment, 9 city corporation
+ │     └──────────────── district code (BBS geocode)
+ └────────────────────── birth year</code></pre>
+  <p class="sub" style="margin-top:12px" data-i18n="layout_note">A 13-digit number is the same without the leading birth year. A 10-digit smart-card number has no such structure.</p>
+  <h3 data-i18n="src_h">Sources</h3>
+  <ul class="sources" id="sources"></ul>
+</div></section>
+
+<section id="library"><div class="wrap">
+  <h2 data-i18n="lib_h">Use it as a library</h2>
+  <p class="sub" data-i18n="lib_sub">Zero dependencies, ESM + CommonJS + TypeScript types. The geocode table is bundled, so it works offline.</p>
+<pre><code>npm install bd-nid-validator   # npm-ready; not yet published
+
+import { validateNID } from 'bd-nid-validator';
+
+const r = validateNID('১৯৯০২৬১১৪০৫০০০০০০', { dob: '1990-05-17' });
+r.verdict;          // 'valid_format' | 'suspicious' | 'invalid'
+r.decoded.district; // { code: '26', en: 'Dhaka', bn: 'ঢাকা' }
+r.flags;            // reasons, each with { code, severity, message: { en, bn } }
+r.disclaimer;       // always show this to your users</code></pre>
+  <div class="btns"><a class="btn primary" href="https://github.com/imtiazcyou/bd-nid-validator#readme">README</a><a class="btn" href="https://github.com/imtiazcyou/bd-nid-validator">GitHub</a><a class="btn" href="data/geo.json">geo.json</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p data-i18n="foot1">MIT licensed. Geocodes from <a href="https://imtiazcyou.github.io/bangladesh-geo-api/">Bangladesh Geo API</a> (BBS codes via UN OCHA, CC BY-IGO). Not affiliated with the Bangladesh Election Commission or any government body.</p>
+  <p data-i18n="foot2">Please use this tool only to validate and screen input on forms you operate. Never use a number that is not yours.</p>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
