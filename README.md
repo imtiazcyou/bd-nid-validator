@@ -155,6 +155,8 @@ The full table with sources and caveats is in [docs/RULES.md](docs/RULES.md). Ma
 
 **https://imtiazcyou.github.io/bd-nid-validator/**: NID and date-of-birth inputs, instant verdict, colour-coded digit breakdown, decoded names, the reasons, an English / বাংলা toggle and a permanent disclaimer. Everything runs in your browser; nothing is sent or stored. The demo's example buttons use synthetic numbers.
 
+<p align="center"><img src="assets/demo-screenshot.png" alt="Screenshot of the live demo showing a Suspicious verdict for a birth-year mismatch" width="820"></p>
+
 ## Development
 
 ```bash
